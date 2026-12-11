@@ -127,6 +127,43 @@
   .selector-skip{display:block;text-align:center;margin-top:10px;font-size:12px;color:#aaa;cursor:pointer;text-decoration:underline}
   @media print{.status-bar,.selector-overlay{display:none!important}}
 
+  /* ===== Barra de pendientes (dropdown) ===== */
+  .pend-bar{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #e8e8e8;border-radius:12px;padding:14px 16px;margin-bottom:10px}
+  .pend-left{flex:1;min-width:240px}
+  .pend-bar label{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+  .pend-badge{display:inline-block;min-width:24px;padding:2px 8px;border-radius:20px;background:#eee;color:#888;font-size:12px;text-align:center;letter-spacing:0}
+  .pend-badge.hay{background:#FAEEDA;color:#854F0B}
+  .pend-bar select{border:1.5px solid #ddd;border-radius:8px;padding:9px 10px;font-size:14px;background:#fff}
+  .pend-bar select:focus{border-color:#0F6E56}
+  .pend-hint{font-size:12px;color:#854F0B;margin-top:6px;min-height:0}
+  .btn-sec{background:#fff;border:1.5px solid #0F6E56;color:#0F6E56;border-radius:8px;padding:10px 14px;font-size:13px;font-weight:700;font-family:Arial,sans-serif;cursor:pointer;white-space:nowrap}
+  .btn-sec:hover{background:#E1F5EE}
+  .plan-chip{display:none;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;color:#555;margin:0 4px 20px}
+  .plan-chip.show{display:flex}
+  .estado-tag{padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700}
+  .tag-abierto{background:#E6F1FB;color:#185FA5}
+  .tag-exitoso{background:#EAF3DE;color:#3B6D11}
+  .tag-revision{background:#FAEEDA;color:#854F0B}
+  .tag-nuevo{background:#f0f0f0;color:#888}
+
+  /* ===== Finalizar reporte / historial / cierre ===== */
+  .print-btn.finalize-btn{background:#fff;color:#0F6E56;border:2px solid #0F6E56;margin-top:10px}
+  .print-btn.finalize-btn:hover{background:#E1F5EE}
+  .btn-hint{font-size:12px;color:#888;margin-top:6px;text-align:center;line-height:1.5}
+  .hist-item{border:1px solid #eee;border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:13px;line-height:1.5}
+  .hist-item b{color:#0F6E56}
+  .hist-meta{color:#666;font-size:12px}
+  .hist-acc{color:#1a1a1a;font-size:12px;margin-top:4px}
+  .hist-empty{font-size:13px;color:#aaa;font-style:italic}
+  .cierre-row{display:flex;gap:10px;margin-top:14px}
+  .cierre-btn{flex:1;padding:14px;border-radius:10px;font-size:14px;font-weight:700;font-family:Arial,sans-serif;cursor:pointer;border:2px solid;transition:.15s}
+  .cierre-btn:hover{filter:brightness(.96)}
+  .cierre-exitoso{background:#EAF3DE;border-color:#639922;color:#3B6D11}
+  .cierre-revision{background:#FAEEDA;border-color:#BA7517;color:#854F0B}
+  .cierre-info{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#f9f9f9;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.5}
+  @media(max-width:560px){.cierre-row{flex-direction:column}}
+  @media print{.no-print{display:none!important}}
+
   /* ===================== IMPRESIÓN / PDF ===================== */
   @media print{
     *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}
@@ -197,6 +234,16 @@
     <h2>Guía para Líderes y Coordinadores</h2>
     <p>Diagnóstico de equipo &nbsp;·&nbsp; Planes individuales &nbsp;·&nbsp; Seguimiento semanal</p>
   </div>
+
+  <div class="pend-bar no-print">
+    <div class="pend-left">
+      <label for="pendSelect">Planes pendientes <span class="pend-badge" id="pendBadge">0</span></label>
+      <select id="pendSelect" onchange="onPendSelect(this.value)"><option value="">Cargando…</option></select>
+      <div class="pend-hint" id="pendHint"></div>
+    </div>
+    <button class="btn-sec" onclick="nuevoPlan()">+ Nuevo plan</button>
+  </div>
+  <div class="plan-chip no-print" id="planChip"></div>
 
   <div class="nav">
     <button class="nav-btn active" onclick="showSection(0)"><span class="num">1</span>Diagnóstico de equipo</button>
@@ -514,6 +561,8 @@
       <input type="text" data-key="s1-frecuencia" placeholder="Ej: Revisión 10 min cada lunes + observación 2 veces por semana">
     </div>
     <button class="print-btn" onclick="window.print()">Imprimir o guardar como PDF</button>
+    <button class="print-btn finalize-btn no-print" onclick="guardarYLimpiar()">Guardar plan y empezar otro colaborador</button>
+    <p class="btn-hint no-print">El plan queda guardado en la lista de pendientes y el formulario queda en blanco.</p>
   </div>
 
   <!-- NIVEL 3 -->
@@ -522,7 +571,7 @@
       <div class="num-box"><span>3</span></div>
       <div class="info-box">
         <h2>Seguimiento Semanal</h2>
-        <p>Cada mes sin falta — la sesión no debe durar más de 30 minutos</p>
+        <p>Cada semana sin falta — la sesión no debe durar más de 30 minutos</p>
       </div>
     </div>
     <div class="tip"><strong>El seguimiento es donde el plan cobra vida.</strong> Sin esta sesión semanal, el documento es solo papel. Siempre cierra con acciones claras para ambas partes.</div>
@@ -635,6 +684,42 @@
       <input type="text" data-key="s2-accion3" placeholder="Ej: (Ambos) Revisión de avance el viernes a las 3:00 PM">
     </div>
     <button class="print-btn" onclick="window.print()">Imprimir o guardar como PDF</button>
+    <button class="print-btn finalize-btn no-print" onclick="finalizarReporte()">&#10003; Finalizar reporte semanal (guardar y limpiar)</button>
+    <p class="btn-hint no-print">Guarda esta sesión en el historial del plan y deja los campos en blanco para la próxima semana. El plan sigue en pendientes.</p>
+
+    <div class="card" style="margin-top:24px">
+      <div class="card-header">
+        <div class="card-icon icon-blue">&#128218;</div>
+        <div>
+          <div class="card-title">Historial de reportes semanales <span id="historialCount" style="color:#888;font-weight:400"></span></div>
+          <div class="card-subtitle">Sesiones ya finalizadas de este plan</div>
+        </div>
+      </div>
+      <div id="historialList"></div>
+    </div>
+
+    <div class="card" id="cierreCard">
+      <div class="card-header">
+        <div class="card-icon icon-coral">&#127937;</div>
+        <div>
+          <div class="card-title">Cerrar plan de seguimiento</div>
+          <div class="card-subtitle">Al cerrar, el plan sale de pendientes y el formulario queda en blanco</div>
+        </div>
+      </div>
+      <div id="cierreAcciones" class="no-print">
+        <span class="field-label">Nota de cierre</span>
+        <textarea id="cierreNota" placeholder="Ej: Alcanzó las 3 metas del período.&#10;Ej: Sin avance en la competencia #2; revisar con el líder el plan de acción."></textarea>
+        <p class="field-hint">Obligatoria si cierras con revisión con líder.</p>
+        <div class="cierre-row">
+          <button class="cierre-btn cierre-exitoso" onclick="cerrarPlan('exitoso')">&#10003; Cerrar como exitoso</button>
+          <button class="cierre-btn cierre-revision" onclick="cerrarPlan('revision')">&#10227; Cerrar: revisión con líder</button>
+        </div>
+      </div>
+      <div id="cierreInfo" class="cierre-info" style="display:none">
+        <span id="cierreInfoText"></span>
+        <button id="reabrirBtn" class="btn-sec no-print" onclick="reabrirPlan()">Reabrir plan</button>
+      </div>
+    </div>
   </div>
 
   <!-- REFERENCIA -->
@@ -692,7 +777,7 @@
       <div class="regla-item"><div class="regla-num">5</div><div class="regla-text">Una forma de medir el éxito<span>Cómo sabremos que funcionó</span></div></div>
     </div>
 
-    <button class="clear-btn" onclick="confirmClearAll()">Borrar todos los datos guardados</button>
+    <button class="clear-btn" onclick="confirmClearAll()">Borrar todos los planes guardados</button>
   </div>
 
 </div>
@@ -703,19 +788,28 @@
 /* ============ CONFIGURACIÓN DEL BACKEND ============
    Pega aquí la URL de tu Apps Script Web App (termina en /exec)
    y el mismo SHARED_SECRET que pusiste en Code.gs.
-   Si dejas APPS_SCRIPT_URL vacío "", la herramienta funciona
-   exactamente como antes: un solo documento guardado en este
-   navegador (localStorage), sin selector de colaborador. */
-var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxE-BKPiuEhCWAyZiWGnCLb8DEEhnTLcTeoqDGguUaxJDZyAUK1QdyJAxGI3iJeRbcm/exec'; // Ej: 'https://script.google.com/macros/s/AKfycb.../exec'
-var API_TOKEN = 'Lideres26';       // debe ser igual a SHARED_SECRET en Code.gs
+   Si dejas APPS_SCRIPT_URL vacío "", la herramienta guarda todos
+   los planes en este navegador (localStorage), como una biblioteca
+   local con lista de pendientes. */
+var APPS_SCRIPT_URL = ''; // Ej: 'https://script.google.com/macros/s/AKfycb.../exec'
+var API_TOKEN = '';       // debe ser igual a SHARED_SECRET en Code.gs
 
-var STORAGE_KEY = 'plan-desarrollo-data-v1'; // usado solo en modo local (sin backend)
+var LIB_KEY = 'plan-desarrollo-biblioteca-v2';   // biblioteca local de planes (modo sin backend)
+var OLD_STORAGE_KEY = 'plan-desarrollo-data-v1'; // versión anterior: se migra automáticamente
+var DIAS_ALERTA = 7; // días sin reporte semanal para marcar un plan pendiente con ⚠
+
 var backendEnabled = false;
 var currentPlanId = null;
 var currentMeta = {colaborador:'', puesto:'', lider:'', periodo:''};
+var currentHistorial = [];                                  // reportes semanales finalizados
+var currentCierre = {estado:'abierto', nota:'', cerradoEn:null}; // abierto | exitoso | revision
 var saveTimeout = null;
 var searchTimeout = null;
 
+var ESTADO_TXT = {sin:'Sin avance', parcial:'Avance parcial', logrado:'Objetivo alcanzado'};
+var CIERRE_TXT = {abierto:'En curso', exitoso:'Cerrado — Exitoso', revision:'Cerrado — Revisión con líder'};
+
+/* ============ INTERACCIÓN BÁSICA ============ */
 function showSection(n){
   document.querySelectorAll('.section').forEach(function(s,i){s.classList.toggle('active',i===n)});
   document.querySelectorAll('.nav-btn').forEach(function(b,i){b.classList.toggle('active',i===n)});
@@ -764,14 +858,40 @@ function setSino(el,type){
   saveState();
 }
 
-function showSaveIndicator(isError){
+function showSaveIndicator(isError, msg){
   var ind = document.getElementById('saveIndicator');
-  ind.textContent = isError ? 'Error al guardar' : 'Guardado ✓';
+  ind.textContent = msg || (isError ? 'Error al guardar' : 'Guardado ✓');
   ind.classList.toggle('error', !!isError);
   ind.classList.add('show');
-  setTimeout(function(){ind.classList.remove('show')},1200);
+  clearTimeout(ind._t);
+  ind._t = setTimeout(function(){ind.classList.remove('show')}, msg ? 2600 : 1200);
 }
 
+/* ============ UTILIDADES ============ */
+function val_(key){ var el=document.querySelector('[data-key="'+key+'"]'); return el ? (el.value||'').trim() : ''; }
+function setVal_(key,v){ var el=document.querySelector('[data-key="'+key+'"]'); if(el) el.value = v||''; }
+function nowIso_(){ return new Date().toISOString(); }
+function newId_(){ return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function diasDesde_(iso){
+  if(!iso) return null;
+  var d = (Date.now()-new Date(iso).getTime())/86400000;
+  return isNaN(d) ? null : Math.floor(d);
+}
+function formatDate_(iso){
+  if(!iso) return '';
+  try{ return new Date(iso).toLocaleDateString('es-CR', {day:'numeric', month:'short'}); }
+  catch(e){ return iso; }
+}
+function readMeta_(){
+  return {
+    colaborador: val_('s1-nombre') || val_('s2-colaborador'),
+    puesto:      val_('s1-puesto'),
+    lider:       val_('s1-lider') || val_('s2-lider'),
+    periodo:     val_('s1-periodo')
+  };
+}
+
+/* ============ ESTADO DEL FORMULARIO ============ */
 function collectState(){
   var state = {text:{}, dots:{}, impacto:{}, estado:{}, sino:{}, causas:{}, apoyo:{}, tiposit:[]};
 
@@ -826,7 +946,19 @@ function collectState(){
     state.tiposit.push(b.getAttribute('data-key'));
   });
 
+  state.historial = currentHistorial;
+  state.cierre = currentCierre;
   return state;
+}
+
+function hasContent_(state){
+  var lleno = function(obj){ return Object.keys(obj).length > 0; };
+  if(Object.keys(state.text).some(function(k){ return (state.text[k]||'').trim() !== ''; })) return true;
+  if(lleno(state.dots) || lleno(state.impacto) || lleno(state.estado) || lleno(state.sino)) return true;
+  if(state.tiposit.length || state.historial.length) return true;
+  if(Object.keys(state.causas).some(function(k){ return state.causas[k].length; })) return true;
+  if(Object.keys(state.apoyo).some(function(k){ return state.apoyo[k].length; })) return true;
+  return false;
 }
 
 function applyState(state){
@@ -845,8 +977,7 @@ function applyState(state){
     Object.keys(state.dots).forEach(function(key){
       var row = document.querySelector('tr[data-key="'+key+'"]');
       if(row){
-        var cls = 'dot-'+state.dots[key];
-        var dot = row.querySelector('.'+cls);
+        var dot = row.querySelector('.dot-'+state.dots[key]);
         if(dot) dot.classList.add('active');
       }
     });
@@ -857,8 +988,7 @@ function applyState(state){
       var row = document.querySelector('.impacto-row[data-key="'+key+'"]');
       if(row){
         var btns = row.querySelectorAll('.impacto-btn');
-        var levels = ['alto','medio','bajo'];
-        var idx = levels.indexOf(state.impacto[key]);
+        var idx = ['alto','medio','bajo'].indexOf(state.impacto[key]);
         if(idx>-1 && btns[idx]) btns[idx].classList.add('act-'+state.impacto[key]);
       }
     });
@@ -869,8 +999,7 @@ function applyState(state){
       var row = document.querySelector('.estado-row[data-key="'+key+'"]');
       if(row){
         var btns = row.querySelectorAll('.estado-btn');
-        var levels = ['sin','parcial','logrado'];
-        var idx = levels.indexOf(state.estado[key]);
+        var idx = ['sin','parcial','logrado'].indexOf(state.estado[key]);
         if(idx>-1 && btns[idx]) btns[idx].classList.add('e-'+state.estado[key]);
       }
     });
@@ -881,8 +1010,7 @@ function applyState(state){
       var row = document.querySelector('.sino-row[data-key="'+key+'"]');
       if(row){
         var btns = row.querySelectorAll('.sino-btn');
-        var levels = ['si','no'];
-        var idx = levels.indexOf(state.sino[key]);
+        var idx = ['si','no'].indexOf(state.sino[key]);
         if(idx>-1 && btns[idx]) btns[idx].classList.add(state.sino[key]);
       }
     });
@@ -922,23 +1050,77 @@ function applyState(state){
       }
     });
   }
+
+  currentHistorial = Array.isArray(state.historial) ? state.historial : [];
+  currentCierre = (state.cierre && state.cierre.estado) ? state.cierre : {estado:'abierto', nota:'', cerradoEn:null};
+  renderHistorial();
+  renderPlanChip();
 }
 
-/* ============ PERSISTENCIA ============
-   Dos modos, elegidos automáticamente según si APPS_SCRIPT_URL
-   está configurado:
+/* Limpia los campos dentro de "root" (todo el documento por defecto).
+   Si se limpia todo el documento, también reinicia historial y cierre. */
+function clearAllFields_(root){
+  root = root || document;
+  root.querySelectorAll('input[type=text][data-key], textarea[data-key]').forEach(function(el){ el.value=''; });
+  root.querySelectorAll('select[data-key]').forEach(function(el){ el.value=''; });
+  root.querySelectorAll('.dot.active').forEach(function(el){ el.classList.remove('active'); });
+  root.querySelectorAll('.causa-btn.active, .apoyo-btn.active').forEach(function(el){ el.classList.remove('active'); });
+  root.querySelectorAll('.impacto-btn').forEach(function(el){ el.className = 'impacto-btn'; });
+  root.querySelectorAll('.estado-btn').forEach(function(el){ el.className = 'estado-btn'; });
+  root.querySelectorAll('.sino-btn').forEach(function(el){ el.className = 'sino-btn'; });
+  root.querySelectorAll('.tipo-sit-box.selected').forEach(function(el){
+    el.classList.remove('selected');
+    var label = el.querySelector('.tipo-sit-label');
+    label.innerHTML = label.innerHTML.replace('&#9745;','&#9744;').replace('☑','☐');
+  });
+  if(root === document){
+    currentHistorial = [];
+    currentCierre = {estado:'abierto', nota:'', cerradoEn:null};
+    var nota = document.getElementById('cierreNota'); if(nota) nota.value = '';
+    renderHistorial();
+    renderPlanChip();
+  }
+}
 
-   MODO LOCAL (APPS_SCRIPT_URL = ''): igual que antes — un solo
-   documento guardado en localStorage de este navegador.
+/* ============ BIBLIOTECA LOCAL (modo sin backend) ============ */
+function loadLib_(){
+  try{
+    var raw = localStorage.getItem(LIB_KEY);
+    if(raw){ var lib = JSON.parse(raw); if(lib && lib.planes) return lib; }
+  }catch(e){}
+  return {planes:{}, actualId:null};
+}
+function saveLib_(lib){ localStorage.setItem(LIB_KEY, JSON.stringify(lib)); }
 
-   MODO BIBLIOTECA (APPS_SCRIPT_URL configurado): cada plan vive
-   en el Google Sheet, identificado por un id. La URL de la página
-   queda como ...?id=XXXX para que puedas volver directo al plan
-   de un colaborador. Se usa Content-Type: text/plain en el POST
-   a propósito — así el navegador NO envía una petición preflight
-   OPTIONS (que Apps Script no responde), evitando el error de CORS
-   que ya vivimos antes con el auditor operativo. */
+/* Si existía un documento de la versión anterior, se convierte en un plan pendiente */
+function migrarVersionAnterior_(lib){
+  if(lib.migrado) return lib;
+  try{
+    var raw = localStorage.getItem(OLD_STORAGE_KEY);
+    if(raw){
+      var st = JSON.parse(raw) || {};
+      var t = st.text || {};
+      var hay = Object.keys(t).some(function(k){ return (t[k]||'').trim() !== ''; }) || (st.dots && Object.keys(st.dots).length);
+      if(hay){
+        var id = newId_();
+        lib.planes[id] = {
+          id:id, colaborador: t['s1-nombre'] || t['s2-colaborador'] || '(sin nombre)',
+          puesto: t['s1-puesto']||'', lider: t['s1-lider']||'', periodo: t['s1-periodo']||'',
+          estado:'abierto', creadoEn: nowIso_(), actualizadoEn: nowIso_(), data: st
+        };
+        lib.actualId = id;
+      }
+    }
+  }catch(e){}
+  lib.migrado = true;
+  try{ saveLib_(lib); }catch(e){}
+  return lib;
+}
 
+/* ============ API DEL BACKEND (Apps Script) ============
+   Se usa Content-Type: text/plain en el POST a propósito — así el
+   navegador NO envía una petición preflight OPTIONS (que Apps Script
+   no responde), evitando el error de CORS. */
 function apiList(query){
   var url = APPS_SCRIPT_URL + '?action=list&q=' + encodeURIComponent(query||'') + '&token=' + encodeURIComponent(API_TOKEN);
   return fetch(url).then(function(r){ return r.json(); });
@@ -964,6 +1146,413 @@ function apiArchive(id){
   }).then(function(r){ return r.json(); });
 }
 
+/* ============ GUARDADO ============ */
+/* Guarda de inmediato. Devuelve una promesa que resuelve true/false. */
+function persistNow(){
+  clearTimeout(saveTimeout); saveTimeout = null;
+  var state = collectState();
+  var meta = readMeta_();
+  currentMeta.colaborador = meta.colaborador || currentMeta.colaborador;
+  currentMeta.puesto      = meta.puesto      || currentMeta.puesto;
+  currentMeta.lider       = meta.lider       || currentMeta.lider;
+  currentMeta.periodo     = meta.periodo     || currentMeta.periodo;
+
+  if(!currentPlanId && !hasContent_(state)) return Promise.resolve(true); // nada que guardar
+
+  if(backendEnabled){
+    updateStatusBar('pendiente');
+    return apiSave({
+      id: currentPlanId,
+      colaborador: currentMeta.colaborador,
+      puesto: currentMeta.puesto,
+      lider: currentMeta.lider,
+      periodo: currentMeta.periodo,
+      estado: currentCierre.estado,
+      data: state
+    }).then(function(res){
+      if(res.error){ updateStatusBar('error'); return false; }
+      currentPlanId = res.id;
+      history.replaceState(null,'',location.pathname+'?id='+encodeURIComponent(currentPlanId));
+      updateStatusBar('sincronizado');
+      renderPlanChip();
+      return true;
+    }).catch(function(){ updateStatusBar('error'); return false; });
+  }
+
+  try{
+    var lib = loadLib_();
+    if(!currentPlanId) currentPlanId = newId_();
+    var prev = lib.planes[currentPlanId] || {};
+    lib.planes[currentPlanId] = {
+      id: currentPlanId,
+      colaborador: currentMeta.colaborador || '(sin nombre)',
+      puesto: currentMeta.puesto, lider: currentMeta.lider, periodo: currentMeta.periodo,
+      estado: currentCierre.estado,
+      creadoEn: prev.creadoEn || nowIso_(),
+      actualizadoEn: nowIso_(),
+      data: state
+    };
+    lib.actualId = currentPlanId;
+    saveLib_(lib);
+    renderPlanChip();
+    return Promise.resolve(true);
+  }catch(err){
+    return Promise.resolve(false);
+  }
+}
+
+/* Autoguardado con espera de 400 ms (se llama en cada cambio) */
+function saveState(){
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(function(){
+    var eraNuevo = !currentPlanId;
+    persistNow().then(function(ok){
+      if(!backendEnabled) showSaveIndicator(!ok);
+      if(!backendEnabled || (eraNuevo && currentPlanId)) refreshPendientes();
+    });
+  }, 400);
+}
+
+/* Guarda lo que esté pendiente del autoguardado antes de cambiar de plan */
+function flush_(){ return saveTimeout ? persistNow() : Promise.resolve(true); }
+
+/* Deja el formulario en blanco listo para un plan nuevo */
+function resetToBlank_(){
+  currentPlanId = null;
+  currentMeta = {colaborador:'', puesto:'', lider:'', periodo:''};
+  clearAllFields_();
+  if(backendEnabled){
+    updateStatusBar('nuevo');
+    history.replaceState(null,'',location.pathname);
+  } else {
+    var lib = loadLib_(); lib.actualId = null;
+    try{ saveLib_(lib); }catch(e){}
+  }
+}
+
+/* ============ LISTA DE PENDIENTES (dropdown) ============ */
+function obtenerPlanes_(){
+  if(backendEnabled){
+    return apiList('').then(function(res){
+      return (res.items||[]).map(function(it){
+        return {id:it.id, colaborador:it.colaborador, puesto:it.puesto,
+                creadoEn:it.creadoEn||null, actualizadoEn:it.actualizadoEn,
+                estado: it.estado || 'abierto',
+                nReportes: (typeof it.nReportes === 'number') ? it.nReportes : null,
+                ultimoReporte: it.ultimoReporte || null,
+                cerradoEn: it.cerradoEn || null};
+      });
+    });
+  }
+  var lib = loadLib_();
+  return Promise.resolve(Object.keys(lib.planes).map(function(id){
+    var p = lib.planes[id];
+    var h = (p.data && p.data.historial) || [];
+    return {
+      id:id, colaborador:p.colaborador, puesto:p.puesto, estado:p.estado||'abierto',
+      creadoEn:p.creadoEn, actualizadoEn:p.actualizadoEn,
+      nReportes:h.length, ultimoReporte: h.length ? h[h.length-1].guardadoEn : null,
+      cerradoEn: (p.data && p.data.cierre && p.data.cierre.cerradoEn) || null
+    };
+  }));
+}
+
+function esAlerta_(p){
+  if(p.estado !== 'abierto') return false;
+  var d = diasDesde_(p.ultimoReporte || p.creadoEn || p.actualizadoEn);
+  return d !== null && d > DIAS_ALERTA;
+}
+
+function textoPlan_(p){
+  var partes = [(esAlerta_(p) ? '⚠ ' : '') + (p.colaborador || '(sin nombre)')];
+  if(p.puesto) partes.push(p.puesto);
+  if(p.estado === 'exitoso') partes.push('Exitoso');
+  else if(p.estado === 'revision') partes.push('Revisión con líder');
+  else if(p.nReportes !== null) partes.push(p.nReportes + (p.nReportes===1 ? ' reporte' : ' reportes'));
+  if(p.estado !== 'abierto' && p.cerradoEn) partes.push('cerrado ' + formatDate_(p.cerradoEn));
+  else if(p.ultimoReporte) partes.push('último reporte ' + formatDate_(p.ultimoReporte));
+  else if(p.actualizadoEn) partes.push('act. ' + formatDate_(p.actualizadoEn));
+  return partes.join(' · ');
+}
+
+function refreshPendientes(){
+  return obtenerPlanes_().then(renderPendientes).catch(function(){
+    var sel = document.getElementById('pendSelect');
+    sel.innerHTML = '';
+    var o = document.createElement('option'); o.value=''; o.textContent='No se pudo cargar la lista de pendientes';
+    sel.appendChild(o);
+  });
+}
+
+function renderPendientes(planes){
+  var sel = document.getElementById('pendSelect');
+  var badge = document.getElementById('pendBadge');
+  var hint = document.getElementById('pendHint');
+
+  var abiertos = planes.filter(function(p){ return p.estado === 'abierto'; }).sort(function(a,b){
+    var aa = esAlerta_(a) ? 0 : 1, bb = esAlerta_(b) ? 0 : 1;
+    if(aa !== bb) return aa - bb;                          // primero los que requieren atención
+    return (a.colaborador||'').localeCompare(b.colaborador||'', 'es');
+  });
+  var cerrados = planes.filter(function(p){ return p.estado !== 'abierto'; }).sort(function(a,b){
+    return (b.cerradoEn||b.actualizadoEn||'').localeCompare(a.cerradoEn||a.actualizadoEn||'');
+  }).slice(0, 30);
+
+  var opt = function(v,t){ var o=document.createElement('option'); o.value=v; o.textContent=t; return o; };
+  sel.innerHTML = '';
+  sel.appendChild(opt('', abiertos.length
+    ? '— Hay ' + abiertos.length + (abiertos.length===1 ? ' plan pendiente' : ' planes pendientes') + ': selecciona uno —'
+    : '— No hay planes pendientes —'));
+
+  if(abiertos.length){
+    var g = document.createElement('optgroup'); g.label = 'Pendientes (en curso)';
+    abiertos.forEach(function(p){ g.appendChild(opt(p.id, textoPlan_(p))); });
+    sel.appendChild(g);
+  }
+  if(cerrados.length){
+    var g2 = document.createElement('optgroup'); g2.label = 'Cerrados (consulta)';
+    cerrados.forEach(function(p){ g2.appendChild(opt(p.id, textoPlan_(p))); });
+    sel.appendChild(g2);
+  }
+  sel.value = (currentPlanId && planes.some(function(p){ return p.id === currentPlanId; })) ? currentPlanId : '';
+
+  badge.textContent = abiertos.length;
+  badge.classList.toggle('hay', abiertos.length > 0);
+  var nAlerta = abiertos.filter(esAlerta_).length;
+  hint.textContent = nAlerta
+    ? '⚠ ' + nAlerta + (nAlerta===1 ? ' plan lleva' : ' planes llevan') + ' más de ' + DIAS_ALERTA + ' días sin reporte semanal'
+    : '';
+}
+
+function onPendSelect(id){
+  if(!id || id === currentPlanId) return;
+  flush_().then(function(){ cargarPlan(id); });
+}
+
+function cargarPlan(id){
+  if(backendEnabled){ loadPlanFromBackend(id); return; }
+  var lib = loadLib_();
+  var p = lib.planes[id];
+  if(!p){ alert('No se encontró el plan.'); refreshPendientes(); return; }
+  clearAllFields_();
+  currentPlanId = id;
+  currentMeta = {colaborador:p.colaborador||'', puesto:p.puesto||'', lider:p.lider||'', periodo:p.periodo||''};
+  applyState(p.data);
+  lib.actualId = id;
+  try{ saveLib_(lib); }catch(e){}
+  refreshPendientes();
+  showSaveIndicator(false, 'Plan de ' + (p.colaborador||'colaborador') + ' cargado');
+}
+
+function nuevoPlan(){
+  flush_().then(function(){
+    resetToBlank_();
+    refreshPendientes();
+    showSection(1);
+  });
+}
+
+function requireNombre_(){
+  if(readMeta_().colaborador) return true;
+  alert('Escribe el nombre del colaborador (sección 2 · Plan individual → Nombre) antes de continuar.');
+  showSection(1);
+  var el = document.querySelector('[data-key="s1-nombre"]'); if(el) el.focus();
+  return false;
+}
+
+/* ============ FINALIZAR / GUARDAR Y LIMPIAR ============ */
+function s2TieneContenido_(){
+  var root = document.getElementById('s2');
+  var hay = false;
+  root.querySelectorAll('input[type=text][data-key], textarea[data-key]').forEach(function(el){
+    var k = el.getAttribute('data-key');
+    if(k !== 's2-colaborador' && k !== 's2-lider' && el.value.trim()) hay = true;
+  });
+  if(root.querySelector('.e-sin, .e-parcial, .e-logrado, .sino-btn.si, .sino-btn.no')) hay = true;
+  return hay;
+}
+
+function snapshotSeguimiento_(){
+  var st = collectState();
+  var e = {guardadoEn: nowIso_(), text:{}, estado:{}, sino:{}};
+  Object.keys(st.text).forEach(function(k){ if(k.indexOf('s2-')===0) e.text[k] = st.text[k]; });
+  Object.keys(st.estado).forEach(function(k){ e.estado[k] = st.estado[k]; });
+  Object.keys(st.sino).forEach(function(k){ e.sino[k] = st.sino[k]; });
+  return e;
+}
+
+function limpiarSeguimiento_(){
+  var m = readMeta_();
+  clearAllFields_(document.getElementById('s2'));
+  setVal_('s2-colaborador', m.colaborador);  // se mantienen para la próxima semana
+  setVal_('s2-lider', m.lider);
+}
+
+/* Botón de la sección 3: guarda la sesión semanal en el historial y limpia los campos */
+function finalizarReporte(){
+  if(!requireNombre_()) return;
+  if(!s2TieneContenido_()){
+    alert('El reporte semanal está vacío. Completa al menos el estado o la evidencia antes de finalizarlo.');
+    return;
+  }
+  if(!confirm('Se guardará este reporte semanal en el historial del plan y se limpiarán los campos de seguimiento para la próxima semana.\n\nSi necesitas el PDF de esta sesión, cancela e imprímelo primero.\n\n¿Finalizar reporte?')) return;
+
+  if(!val_('s2-fecha')) setVal_('s2-fecha', new Date().toLocaleDateString('es-CR'));
+  var anterior = currentHistorial;
+  currentHistorial = currentHistorial.concat([snapshotSeguimiento_()]);
+
+  persistNow().then(function(ok){
+    if(!ok){
+      currentHistorial = anterior;
+      alert('No se pudo guardar el reporte. Los datos NO se borraron; intenta de nuevo.');
+      return;
+    }
+    // Solo se limpia después de confirmar que se guardó
+    limpiarSeguimiento_();
+    renderHistorial();
+    persistNow().then(function(){
+      refreshPendientes();
+      showSaveIndicator(false, 'Reporte guardado ✓ — listo para la próxima semana');
+    });
+  });
+}
+
+/* Botón de la sección 2: guarda el plan y deja el formulario en blanco */
+function guardarYLimpiar(){
+  if(!requireNombre_()) return;
+  var nombre = readMeta_().colaborador;
+  if(!confirm('Se guardará el plan de ' + nombre + ' (quedará en la lista de pendientes) y el formulario quedará en blanco para otro colaborador.\n\n¿Continuar?')) return;
+  persistNow().then(function(ok){
+    if(!ok){ alert('No se pudo guardar. Los datos NO se borraron; intenta de nuevo.'); return; }
+    resetToBlank_();
+    refreshPendientes();
+    showSection(1);
+    showSaveIndicator(false, 'Plan de ' + nombre + ' guardado ✓');
+  });
+}
+
+/* ============ CERRAR PLAN ============ */
+function cerrarPlan(tipo){
+  if(!requireNombre_()) return;
+  var nombre = readMeta_().colaborador;
+  var etiqueta = tipo === 'exitoso' ? 'EXITOSO' : 'REVISIÓN CON LÍDER';
+  var notaEl = document.getElementById('cierreNota');
+  var nota = (notaEl.value||'').trim();
+  if(tipo === 'revision' && !nota){
+    alert('Para cerrar con "Revisión con líder", escribe en la nota de cierre qué se debe revisar.');
+    notaEl.focus();
+    return;
+  }
+  var incluir = s2TieneContenido_();
+  var msg = '¿Cerrar el plan de ' + nombre + ' como ' + etiqueta + '?\n\n' +
+            (incluir ? 'El reporte semanal que está en pantalla se guardará como último reporte.\n' : '') +
+            'El plan saldrá de la lista de pendientes y el formulario quedará en blanco.';
+  if(!confirm(msg)) return;
+
+  var prevHist = currentHistorial, prevCierre = currentCierre;
+  if(incluir){
+    if(!val_('s2-fecha')) setVal_('s2-fecha', new Date().toLocaleDateString('es-CR'));
+    currentHistorial = currentHistorial.concat([snapshotSeguimiento_()]);
+  }
+  currentCierre = {estado: tipo, nota: nota, cerradoEn: nowIso_()};
+
+  persistNow().then(function(ok){
+    if(!ok){
+      currentHistorial = prevHist; currentCierre = prevCierre;
+      alert('No se pudo guardar el cierre. No se borró nada; intenta de nuevo.');
+      return;
+    }
+    // El estado (exitoso / revision) queda en la hoja; el plan sigue consultable en "Cerrados"
+    resetToBlank_();
+    refreshPendientes();
+    showSaveIndicator(false, 'Plan de ' + nombre + ' cerrado — ' + (tipo === 'exitoso' ? 'Exitoso' : 'Revisión con líder'));
+  });
+}
+
+function reabrirPlan(){
+  if(!confirm('¿Reabrir este plan? Volverá a la lista de pendientes.')) return;
+  currentCierre = {estado:'abierto', nota:'', cerradoEn:null};
+  persistNow().then(function(){ renderPlanChip(); refreshPendientes(); });
+}
+
+/* ============ VISTAS: chip del plan, historial, cierre ============ */
+function renderPlanChip(){
+  var chip = document.getElementById('planChip');
+  if(!chip) return;
+  var nombre = readMeta_().colaborador || currentMeta.colaborador;
+  var estado = currentCierre.estado || 'abierto';
+
+  if(!currentPlanId && !nombre){
+    chip.classList.remove('show');
+  } else {
+    chip.classList.add('show');
+    chip.innerHTML = '';
+    var s = document.createElement('span');
+    s.textContent = 'Plan de ' + (nombre || '(sin nombre)');
+    var tag = document.createElement('span');
+    tag.className = 'estado-tag tag-' + (currentPlanId ? estado : 'nuevo');
+    tag.textContent = currentPlanId ? CIERRE_TXT[estado] : 'Nuevo (sin guardar)';
+    var n = document.createElement('span');
+    n.style.color = '#888';
+    n.textContent = currentHistorial.length + (currentHistorial.length===1 ? ' reporte semanal' : ' reportes semanales');
+    chip.appendChild(s); chip.appendChild(tag); chip.appendChild(n);
+  }
+
+  var acciones = document.getElementById('cierreAcciones');
+  var info = document.getElementById('cierreInfo');
+  if(!acciones || !info) return;
+  if(estado === 'abierto'){
+    acciones.style.display = '';
+    info.style.display = 'none';
+  } else {
+    acciones.style.display = 'none';
+    info.style.display = 'flex';
+    document.getElementById('cierreInfoText').textContent =
+      CIERRE_TXT[estado] + (currentCierre.cerradoEn ? ' el ' + new Date(currentCierre.cerradoEn).toLocaleDateString('es-CR') : '') +
+      (currentCierre.nota ? '. Nota: ' + currentCierre.nota : '');
+    document.getElementById('reabrirBtn').style.display = '';
+  }
+}
+
+function renderHistorial(){
+  var box = document.getElementById('historialList');
+  if(!box) return;
+  var n = currentHistorial.length;
+  document.getElementById('historialCount').textContent = n ? '(' + n + ')' : '';
+  box.innerHTML = '';
+  if(!n){
+    var empty = document.createElement('div');
+    empty.className = 'hist-empty';
+    empty.textContent = 'Aún no hay reportes semanales finalizados para este plan.';
+    box.appendChild(empty);
+    return;
+  }
+  var sinoTxt = function(v){ return v==='si' ? 'cumplió' : v==='no' ? 'no cumplió' : '—'; };
+  currentHistorial.slice().reverse().forEach(function(h){
+    var t = h.text||{}, es = h.estado||{}, sn = h.sino||{};
+    var item = document.createElement('div'); item.className = 'hist-item';
+
+    var head = document.createElement('div');
+    var b = document.createElement('b');
+    b.textContent = (t['s2-mes'] || 'Reporte') + ' · ' + (t['s2-fecha'] || formatDate_(h.guardadoEn));
+    head.appendChild(b);
+    item.appendChild(head);
+
+    var meta = document.createElement('div'); meta.className = 'hist-meta';
+    meta.textContent = [1,2,3].map(function(i){ return 'C'+i+': ' + (ESTADO_TXT[es['s2-c'+i+'-estado']] || '—'); }).join(' · ') +
+                       ' · Líder: ' + sinoTxt(sn['s2-sino-lider']) + ' · Colaborador: ' + sinoTxt(sn['s2-sino-colab']);
+    item.appendChild(meta);
+
+    [t['s2-accion1'], t['s2-accion2'], t['s2-accion3']].filter(function(a){ return a && a.trim(); }).forEach(function(a){
+      var acc = document.createElement('div'); acc.className = 'hist-acc';
+      acc.textContent = '→ ' + a;
+      item.appendChild(acc);
+    });
+    box.appendChild(item);
+  });
+}
+
+/* ============ SELECTOR (modo backend) ============ */
 function openSelector(){
   document.getElementById('selectorOverlay').classList.remove('hidden');
   document.getElementById('selectorSearch').focus();
@@ -997,7 +1586,8 @@ function renderSelectorResults(items){
     var info = document.createElement('div');
     info.className = 'info';
     var b = document.createElement('b'); b.textContent = it.colaborador || '(sin nombre)';
-    var span = document.createElement('span'); span.textContent = (it.puesto||'') + ' · actualizado ' + formatDate_(it.actualizadoEn);
+    var estadoTxt = it.estado === 'exitoso' ? ' · Cerrado: exitoso' : it.estado === 'revision' ? ' · Cerrado: revisión con líder' : '';
+    var span = document.createElement('span'); span.textContent = (it.puesto||'') + ' · actualizado ' + formatDate_(it.actualizadoEn) + estadoTxt;
     info.appendChild(b); info.appendChild(span);
     var btn = document.createElement('button');
     btn.textContent = 'Cargar';
@@ -1007,34 +1597,9 @@ function renderSelectorResults(items){
   });
 }
 
-function formatDate_(iso){
-  if(!iso) return '';
-  try{ return new Date(iso).toLocaleDateString('es-CR', {day:'numeric', month:'short'}); }
-  catch(e){ return iso; }
-}
-
-function clearAllFields_(){
-  document.querySelectorAll('input[type=text][data-key], textarea[data-key]').forEach(function(el){ el.value=''; });
-  document.querySelectorAll('select[data-key]').forEach(function(el){ el.value=''; });
-  document.querySelectorAll('.dot.active').forEach(function(el){ el.classList.remove('active'); });
-  document.querySelectorAll('.causa-btn.active, .apoyo-btn.active').forEach(function(el){ el.classList.remove('active'); });
-  document.querySelectorAll('.impacto-btn').forEach(function(el){ el.className = 'impacto-btn'; });
-  document.querySelectorAll('.estado-btn').forEach(function(el){ el.className = 'estado-btn'; });
-  document.querySelectorAll('.sino-btn').forEach(function(el){ el.className = 'sino-btn'; });
-  document.querySelectorAll('.tipo-sit-box.selected').forEach(function(el){
-    el.classList.remove('selected');
-    var label = el.querySelector('.tipo-sit-label');
-    label.innerHTML = label.innerHTML.replace('&#9745;','&#9744;').replace('☑','☐');
-  });
-}
-
 function startNewPlan(){
-  currentPlanId = null;
-  currentMeta = {colaborador:'', puesto:'', lider:'', periodo:''};
-  clearAllFields_();
   closeSelector();
-  updateStatusBar('nuevo');
-  history.replaceState(null,'',location.pathname);
+  nuevoPlan();
 }
 
 function loadPlanFromBackend(id){
@@ -1047,6 +1612,7 @@ function loadPlanFromBackend(id){
     closeSelector();
     updateStatusBar('sincronizado');
     history.replaceState(null,'',location.pathname+'?id='+encodeURIComponent(currentPlanId));
+    refreshPendientes();
   }).catch(function(){
     alert('No se pudo conectar con el backend. Verifica tu conexión o la configuración de APPS_SCRIPT_URL.');
   });
@@ -1064,65 +1630,29 @@ function updateStatusBar(state){
   else if(state==='nuevo'){ text.textContent = 'Plan nuevo (sin guardar todavía)'; }
 }
 
-function saveState(){
-  clearTimeout(saveTimeout);
-  saveTimeout = setTimeout(function(){
-    var state = collectState();
-
-    if(backendEnabled){
-      currentMeta.colaborador = (document.querySelector('[data-key="s1-nombre"]')||{}).value || currentMeta.colaborador;
-      currentMeta.puesto      = (document.querySelector('[data-key="s1-puesto"]')||{}).value || currentMeta.puesto;
-      currentMeta.lider       = (document.querySelector('[data-key="s1-lider"]')||{}).value || currentMeta.lider;
-      currentMeta.periodo     = (document.querySelector('[data-key="s1-periodo"]')||{}).value || currentMeta.periodo;
-
-      updateStatusBar('pendiente');
-      apiSave({
-        id: currentPlanId,
-        colaborador: currentMeta.colaborador,
-        puesto: currentMeta.puesto,
-        lider: currentMeta.lider,
-        periodo: currentMeta.periodo,
-        data: state
-      }).then(function(res){
-        if(res.error){ updateStatusBar('error'); return; }
-        currentPlanId = res.id;
-        history.replaceState(null,'',location.pathname+'?id='+encodeURIComponent(currentPlanId));
-        updateStatusBar('sincronizado');
-      }).catch(function(){
-        updateStatusBar('error');
-      });
-    } else {
-      try{
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        showSaveIndicator(false);
-      }catch(err){
-        showSaveIndicator(true);
-      }
-    }
-  }, 400);
-}
-
+/* ============ ARRANQUE ============ */
 function loadState(){
   backendEnabled = !!APPS_SCRIPT_URL;
-  var params = new URLSearchParams(location.search);
-  var idFromUrl = params.get('id');
+  var idFromUrl = new URLSearchParams(location.search).get('id');
 
-  if(backendEnabled && idFromUrl){
-    loadPlanFromBackend(idFromUrl);
-    return;
-  }
   if(backendEnabled){
+    refreshPendientes();
+    if(idFromUrl){ loadPlanFromBackend(idFromUrl); return; }
     openSelector();
     return;
   }
 
-  // Modo local (sin backend configurado): comportamiento original
-  try{
-    var raw = localStorage.getItem(STORAGE_KEY);
-    if(raw) applyState(JSON.parse(raw));
-  }catch(err){
-    console.log('No hay datos guardados todavía o el almacenamiento no está disponible.', err);
+  // Modo local: biblioteca de planes en este navegador
+  var lib = migrarVersionAnterior_(loadLib_());
+  var p = lib.actualId && lib.planes[lib.actualId];
+  if(p && (p.estado||'abierto') === 'abierto'){
+    currentPlanId = p.id;
+    currentMeta = {colaborador:p.colaborador||'', puesto:p.puesto||'', lider:p.lider||'', periodo:p.periodo||''};
+    applyState(p.data);
   }
+  renderHistorial();
+  renderPlanChip();
+  refreshPendientes();
 }
 
 function confirmClearAll(){
@@ -1131,8 +1661,8 @@ function confirmClearAll(){
     apiArchive(currentPlanId).finally(function(){ location.href = location.pathname; });
     return;
   }
-  if(confirm('¿Seguro que quieres borrar TODOS los datos guardados de este formulario? Esta acción no se puede deshacer.')){
-    try{ localStorage.removeItem(STORAGE_KEY); }catch(err){ console.error('Error al borrar:', err); }
+  if(confirm('¿Seguro que quieres borrar TODOS los planes guardados en este navegador (pendientes y cerrados)? Esta acción no se puede deshacer.')){
+    try{ localStorage.removeItem(LIB_KEY); localStorage.removeItem(OLD_STORAGE_KEY); }catch(err){ console.error('Error al borrar:', err); }
     location.reload();
   }
 }
@@ -1149,9 +1679,11 @@ document.addEventListener('DOMContentLoaded', function(){
   });
 });
 
-/* Antes de imprimir, mostrar todas las secciones (el CSS @media print
-   ya lo hace vía display:block!important, pero forzamos el scroll al
-   inicio para una vista previa consistente en todos los navegadores) */
+/* Si se cierra la pestaña con un autoguardado pendiente, guardarlo (modo local) */
+window.addEventListener('pagehide', function(){
+  if(saveTimeout && !backendEnabled) persistNow();
+});
+
 window.addEventListener('beforeprint', function(){
   window.scrollTo({top:0});
 });
